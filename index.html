@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coot 仿真 3D 电子密度对比 — L. lactis Prolidase del101 (6XMR, 1.8 Å)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #0b111c;
+      --card: #121a28;
+      --card-inner: #0c121e;
+      --border: #243247;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --sky: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --fuchsia: #e879f9;
+      --orange: #fb923c;
+      --cyan: #22d3ee;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: #bae6fd;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 16px; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .header {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-green {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    @media (min-width: 640px) {
+      h1 { font-size: 18px; }
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+      word-break: break-word;
+    }
+    .mode-switch {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--card-inner);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #1a2538;
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #23324a; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover { color: var(--fg); background: rgba(255,255,255,0.05); }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.25); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* Controls Bar */
+    .controls {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      font-size: 12px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    input[type="range"] {
+      width: 100px;
+      height: 5px;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+    input[type="range"].green-slider { accent-color: var(--emerald); width: 112px; }
+    .sigma-val {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      min-width: 42px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ml-auto { margin-left: auto; }
+    @media (max-width: 767px) {
+      .ml-auto { margin-left: 0; }
+    }
+
+    /* Scenario Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs::-webkit-scrollbar { height: 5px; }
+    .tabs::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 8fr 4fr;
+      }
+    }
+
+    /* Viewport */
+    .viewport-card {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .vp-header {
+      padding: 8px 12px;
+      background: #0d131f;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .vp-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .vp-title {
+      font-weight: 700;
+      color: #f1f5f9;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .b-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-orange { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
+    .b-fuchsia { background: rgba(217, 70, 239, 0.2); color: #e879f9; border: 1px solid rgba(217, 70, 239, 0.4); }
+    .b-cyan { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .b-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    .sub-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sub-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .sub-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 350px;
+    }
+    @media (min-width: 640px) {
+      .canvas-stage { height: 455px; }
+    }
+    .coot-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: radial-gradient(circle at 50% 45%, #0d1522 0%, #06090f 75%, #030508 100%);
+      touch-action: none;
+      cursor: grab;
+    }
+    .coot-canvas:active { cursor: grabbing; }
+
+    .hud-tl {
+      pointer-events: none;
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+    .hud-tr {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hint-tag {
+      pointer-events: none;
+      font-size: 11.5px;
+      color: #94a3b8;
+      background: rgba(0,0,0,0.55);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(100,116,139,0.4);
+    }
+    @media (max-width: 520px) {
+      .hint-tag { display: none; }
+    }
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { background: #1e293b; border-color: var(--sky); }
+
+    .hud-bottom {
+      pointer-events: none;
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 11.5px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: #cbd5e1;
+    }
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .line-s { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    /* Diagnostic Side Panel */
+    .diag-panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      font-size: 12.5px;
+    }
+    .diag-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+    .diag-box {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+    }
+    .diag-sky {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .diag-emerald {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .diag-amber {
+      background: rgba(245, 158, 11, 0.11);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-weight: 500;
+    }
+
+    /* 5-Up Grid */
+    .hidden { display: none !important; }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .compare-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1200px) {
+      .compare-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .mini-stage {
+      position: relative;
+      width: 100%;
+      height: 235px;
+    }
+    .mini-foot {
+      padding: 8px 11px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Summary Table */
+    .table-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--card-inner);
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr { cursor: pointer; transition: background 0.12s; }
+    tbody tr:hover { background: rgba(59, 130, 246, 0.08); }
+    tbody tr.row-active { background: rgba(59, 130, 246, 0.14); }
+    .nowrap { white-space: nowrap; }
+    .text-sky { color: var(--sky); }
+    .text-emerald { color: var(--emerald); }
+    .text-purple { color: #d8b4fe; }
+    .text-muted { color: var(--muted); }
+    .font-mono { font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="panel header">
+      <div style="min-width:0;">
+        <div class="title-row">
+          <span class="pill-green">Coot 0.9.8 · 参考模型 6XMR</span>
+          <h1>L. lactis Prolidase del101 (ΔF101) 活性口袋电子密度 5 种情景对比</h1>
+        </div>
+        <p class="subtitle">
+          PDB 6XMR (1.70 Å, P2₁2₁2₁, 残基编号按 WT/6XMR) · 1.80 Å 针晶 · 母液: 0.1 M Ca(CH₃COO)₂ (→ 0.2 M 醋酸根) + 0.1 M BTP pH 7.0 + 17.5% PEG 4000
+        </p>
+      </div>
+      <div class="mode-switch">
+        <button id="btnModeSingle" class="btn btn-primary">单图精细检视</button>
+        <button id="btnModeGrid" class="btn btn-ghost">五图同屏对比</button>
+      </div>
+    </div>
+
+    <!-- Global Controls -->
+    <div class="panel controls">
+      <div class="ctrl-group">
+        <label class="chk-label">
+          <input id="chk2FoFc" type="checkbox" checked />
+          <span class="swatch" style="background:#38bdf8;"></span>
+          <span>2Fo-Fc 蓝网</span>
+        </label>
+        <input id="sld2FoFc" type="range" min="0.8" max="2.5" step="0.1" value="1.4" />
+        <span id="val2FoFc" class="sigma-val text-sky">1.4 σ</span>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="chk-label">
+          <input id="chkFoFc" type="checkbox" checked />
+          <span class="swatch" style="background:#34d399;"></span>
+          <span>Fo-Fc 绿网</span>
+        </label>
+        <input id="sldFoFc" type="range" min="2.0" max="6.0" step="0.2" value="3.0" class="green-slider" />
+        <span id="valFoFc" class="sigma-val text-emerald">3.0 σ</span>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="text-muted">快速调 σ:</span>
+        <button id="preset30" class="btn btn-sm font-mono">3.0σ 标准</button>
+        <button id="preset50" class="btn btn-sm btn-amber font-mono">5.0σ 照妖镜 (验硫峰!)</button>
+      </div>
+
+      <div class="ctrl-group ml-auto">
+        <label class="chk-label">
+          <input id="chkReveal" type="checkbox" checked />
+          <span>显示占座棒状模型</span>
+        </label>
+        <label class="chk-label">
+          <input id="chkLabels" type="checkbox" checked />
+          <span>标注</span>
+        </label>
+        <label class="chk-label">
+          <input id="chkSpin" type="checkbox" />
+          <span>自动旋转</span>
+        </label>
+        <button id="btnReset" class="btn btn-sm">重置视角</button>
+      </div>
+    </div>
+
+    <!-- SINGLE VIEW -->
+    <div id="singleView" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="tabs" id="scenarioTabs"></div>
+
+      <div class="main-grid">
+        <!-- Coot 3D Viewport -->
+        <div class="viewport-card">
+          <div class="vp-header">
+            <div class="vp-title-wrap">
+              <span id="vpBadge" class="badge"></span>
+              <span id="vpTitle" class="vp-title"></span>
+            </div>
+            <div id="vpSubControls" class="sub-btns"></div>
+          </div>
+
+          <div class="canvas-stage">
+            <canvas id="mainCanvas" class="coot-canvas"></canvas>
+
+            <div class="hud-tl">
+              <div class="text-sky">Map 1 [2Fo-Fc]: <span id="hud2FoFc">1.40 σ</span></div>
+              <div class="text-emerald">Map 2 [Fo-Fc]:  <span id="hudFoFc">+3.00 σ</span></div>
+              <div class="text-purple">Metals: M1 / M2 (Ca²⁺/Mn²⁺, 3.3 Å)</div>
+            </div>
+
+            <div class="hud-tr">
+              <span class="hint-tag">单指/鼠标旋转 · 双指/滚轮缩放</span>
+              <button id="btnZoomOut" class="zoom-btn" title="缩小">−</button>
+              <button id="btnZoomIn" class="zoom-btn" title="放大">+</button>
+            </div>
+
+            <div class="hud-bottom">
+              <div class="legend-list">
+                <span class="legend-item"><span class="dot" style="background:#c084fc;"></span>双核金属 M1/M2</span>
+                <span class="legend-item"><span class="line-s" style="background:#22d3ee;"></span>6XMR 配位残基</span>
+                <span class="legend-item"><span class="line-s" style="background:#facc15;"></span>占座/配体棒状</span>
+                <span class="legend-item"><span class="line-s" style="background:#e879f9;"></span>对称分子/Loop 32-43</span>
+                <span class="legend-item"><span class="dot" style="background:#fde047;box-shadow:0 0 0 2px #34d399;"></span>S 硫原子 (16e⁻)</span>
+              </div>
+              <span id="hudZoom" class="font-mono text-muted">Zoom: 100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostic Side Panel -->
+        <div class="panel diag-panel">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div class="diag-label">1. COOT 电子密度指纹特征</div>
+              <div id="diagFingerprint" class="diag-box"></div>
+            </div>
+            <div>
+              <div class="diag-label">2. 在你当前体系中的成因剖析</div>
+              <div id="diagCause" class="diag-box"></div>
+            </div>
+            <div>
+              <div class="diag-label">3. COOT 内 10 秒快速验证法</div>
+              <div id="diagCootTip" class="diag-box diag-sky"></div>
+            </div>
+            <div>
+              <div class="diag-label">4. 湿实验破局对策</div>
+              <div id="diagFix" class="diag-box diag-emerald"></div>
+            </div>
+          </div>
+          <div id="diagSigmaHint" class="diag-box diag-amber"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5-PANEL COMPARISON GRID VIEW -->
+    <div id="gridView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel" style="padding:10px 14px;font-size:12px;color:var(--muted);">
+        提示：在任意一个小窗口上拖拽即可<strong style="color:#f8fafc;">同步旋转全部 5 个活性口袋</strong>；点上方 <strong class="text-emerald">5.0σ 照妖镜</strong>，直观对比只有情景⑤的硫原子超亮峰屹立不倒！点击卡片标题可切换至单图放大。
+      </div>
+      <div id="gridCards" class="compare-grid"></div>
+    </div>
+
+    <!-- Summary Reference Table -->
+    <div class="panel" style="overflow:hidden;">
+      <div class="table-header">
+        <strong>5 种电子密度情景速查对照表（L. lactis Prolidase del101 · PDB 6XMR）</strong>
+        <span class="text-muted" style="font-size:12px;">点击任意行切换主视图</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>情景</th>
+              <th>占座分子 / 原因</th>
+              <th>绿网 Fo-Fc / 蓝网 2Fo-Fc 形态</th>
+              <th>拉高至 5.0σ 表现</th>
+              <th>核心对策</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SCIENTIFIC DATA & 3D COORDINATES (PDB 6XMR / L. lactis Prolidase del101)
+    // =========================================================================
+    const METALS = [
+      { id: 'M1', label: 'M1 (Ca²⁺/Mn²⁺)', pos: [-1.45, -1.25, 0.10], r: 0.48, zAmp: 3.4, sigmaW: 0.72 },
+      { id: 'M2', label: 'M2 (Ca²⁺/Mn²⁺)', pos: [ 1.45, -1.25, -0.10], r: 0.48, zAmp: 3.4, sigmaW: 0.72 }
+    ];
+
+    const PROTEIN_RESIDUES = [
+      {
+        name: 'Asp221(M2)',
+        labelPos: [3.2, -2.9, 0.9],
+        atoms: [
+          { el: 'C', p: [3.4, -3.1, 0.9] },
+          { el: 'C', p: [2.7, -2.4, 0.5] },
+          { el: 'O', p: [2.1, -1.9, 0.2] },
+          { el: 'O', p: [2.9, -2.1, 1.3] }
+        ],
+        bonds: [[0,1],[1,2],[1,3]],
+        coord: [{ atomIdx: 2, metalIdx: 1 }]
+      },
+      {
+        name: 'Asp232(桥联)',
+        labelPos: [0.0, -3.5, 1.5],
+        atoms: [
+          { el: 'C', p: [0.0, -3.8, 1.5] },
+          { el: 'C', p: [0.0, -2.9, 1.0] },
+          { el: 'O', p: [-0.95, -2.35, 0.65] },
+          { el: 'O', p: [ 0.95, -2.35, 0.60] }
+        ],
+        bonds: [[0,1],[1,2],[1,3]],
+        coord: [{ atomIdx: 2, metalIdx: 0 }, { atomIdx: 3, metalIdx: 1 }]
+      },
+      {
+        name: 'His296(M1)',
+        labelPos: [-3.8, -2.4, 0.6],
+        atoms: [
+          { el: 'C', p: [-4.1, -2.7, 0.6] },
+          { el: 'C', p: [-3.3, -2.1, 0.35] },
+          { el: 'N', p: [-2.4, -1.8, 0.2] },
+          { el: 'C', p: [-2.5, -2.9, -0.3] },
+          { el: 'N', p: [-3.4, -3.1, -0.2] }
+        ],
+        bonds: [[0,1],[1,2],[2,3],[3,4],[4,1]],
+        coord: [{ atomIdx: 2, metalIdx: 0 }]
+      },
+      {
+        name: 'Glu325(M1)',
+        labelPos: [-2.8, -2.8, -1.8],
+        atoms: [
+          { el: 'C', p: [-3.2, -3.1, -2.1] },
+          { el: 'C', p: [-2.4, -2.4, -1.4] },
+          { el: 'O', p: [-1.85, -1.9, -0.8] },
+          { el: 'O', p: [-2.3, -2.3, -2.1] }
+        ],
+        bonds: [[0,1],[1,2],[1,3]],
+        coord: [{ atomIdx: 2, metalIdx: 0 }]
+      },
+      {
+        name: 'Glu339(桥联)',
+        labelPos: [0.2, -3.3, -1.9],
+        atoms: [
+          { el: 'C', p: [0.1, -3.6, -2.1] },
+          { el: 'C', p: [0.0, -2.8, -1.35] },
+          { el: 'O', p: [-0.95, -2.25, -0.85] },
+          { el: 'O', p: [ 0.95, -2.25, -0.85] }
+        ],
+        bonds: [[0,1],[1,2],[1,3]],
+        coord: [{ atomIdx: 2, metalIdx: 0 }, { atomIdx: 3, metalIdx: 1 }]
+      },
+      {
+        name: "Arg293(S1'/变构)",
+        labelPos: [5.4, 1.3, -0.8],
+        atoms: [
+          { el: 'C', p: [6.2, 1.8, -1.1] },
+          { el: 'N', p: [5.5, 1.1, -0.7] },
+          { el: 'C', p: [4.9, 0.6, -0.4] },
+          { el: 'N', p: [4.3, 0.9, 0.25] },
+          { el: 'N', p: [4.8, -0.35, -0.85] }
+        ],
+        bonds: [[0,1],[1,2],[2,3],[2,4]],
+        coord: []
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        id: 'acetate',
+        shortBadge: '情景①',
+        badgeClass: 'b-amber',
+        tabLabel: '① 0.2 M 醋酸根占座',
+        title: '双核金属上方被母液 0.2 M 醋酸根 (CH₃COO⁻) 占座',
+        tableIntruder: '0.2 M CH₃COO⁻ (来自 0.1 M Ca(OAc)₂)',
+        tableMap: "双核金属正上方扁平三角形 / Y 形绿色 Fo-Fc 网格，S1/S1' 两侧全空",
+        table5Sigma: '明显缩水变薄或基本消失',
+        tableFix: '用 0.1 M CaCl₂ 替换 Calcium acetate 预洗+浸泡',
+        fingerprint: "在两颗金属球（M1/M2）正上方约 2.1–2.3 Å 处，出现一块<strong>紧贴金属的扁平三角形 / Y 字形绿色 Fo-Fc 密度</strong>，宽度仅约 2.5 Å；而左侧 S1 口袋和右侧 S1' 脯氨酸口袋完全空旷，没有任何延伸密度。",
+        cause: '你的结晶母液含 <strong>0.1 M Calcium acetate [Ca(CH₃COO)₂]</strong>，在溶液中完全电离出高达 <strong>0.2 M (200 mM) 的醋酸根</strong>，是浸泡配体浓度（2.5–10 mM）的 <strong>20–80 倍</strong>！醋酸根的两个带负电氧原子天然以“μ-1,3 桥联双齿”紧紧锁住 M1 和 M2，把真正配体挡在门外。',
+        cootTip: '在 Coot 中点击 <code>File → Get Monomer → ACT</code> 拖入该三角形绿网，执行 <code>Real Space Refine Zone</code>，若恰好完美贴合且 B-factor 与周围金属接近、绿网瞬间消平，即 100% 实锤为醋酸根占座。',
+        fix: '<strong>去醋酸根浸泡法</strong>：配制浸泡稳定母液时，用等摩尔 <strong>0.1 M CaCl₂</strong> 替换 0.1 M Calcium acetate（醋酸根归零），先将晶体在无醋酸根母液中洗脱 5–10 min，再移入含 10–20 mM 配体的无醋酸根二合一浸泡-防冻液。',
+        sigmaHint: '💡 试试点击上方「5.0σ 照妖镜」：扁平三角形绿网（仅含 C/O 轻原子）迅速缩水消失，不会留下像硫原子那样的独立高亮球峰。',
+        buildGeometry: () => {
+          const atoms = [
+            { el: 'O', p: [-0.98, 0.72, 0.08], amp: 2.35, w: 0.62, label: 'O1' },
+            { el: 'O', p: [ 0.98, 0.72, -0.08], amp: 2.35, w: 0.62, label: 'O2' },
+            { el: 'C', p: [ 0.00, 1.38, 0.00], amp: 2.05, w: 0.62, label: 'C(羧基)' },
+            { el: 'C', p: [ 0.00, 2.78, 0.05], amp: 1.85, w: 0.66, label: 'CH₃' }
+          ];
+          return {
+            foFcAtoms: atoms,
+            stickAtoms: atoms,
+            stickBonds: [[0,2],[1,2],[2,3]],
+            stickStyle: 'ligand',
+            coord: [{ atomIdx: 0, metalIdx: 0 }, { atomIdx: 1, metalIdx: 1 }],
+            extra2FoFcAtoms: [],
+            extraSticks: []
+          };
+        }
+      },
+      {
+        id: 'btp',
+        shortBadge: '情景②',
+        badgeClass: 'b-orange',
+        tabLabel: '② 0.1 M BTP 缓冲液占座',
+        title: '活性口袋被 0.1 M 1,3-Bis-tris propane (BTP) 占座',
+        tableIntruder: '0.1 M 1,3-Bis-tris propane (母液缓冲液)',
+        tableMap: '横跨口袋的细长对称“哑铃/蜈蚣状”绿色伪配体密度，两端易断',
+        table5Sigma: '两端柔性羟甲基先断碎消失',
+        tableFix: '对照未泡 Apo 密度，或改用 HEPES/MOPS 共晶',
+        fingerprint: "活性口袋中央横躺着一条<strong>细长、左右近似对称的“哑铃/蜈蚣状”绿色 Fo-Fc 伪配体密度</strong>，长度约 8–10 Å，猛一看很像一段二肽/三肽，但缺乏 S1' 处清晰的五元 Pro 环轮廓，且两端树枝状羟甲基密度发虚、易断裂。",
+        cause: '母液中的 <strong>0.1 M (100 mM) 1,3-Bis-tris propane</strong> 同样远高于配体浓度（10–40 倍）。BTP 分子含有 2 个仲胺氮和 6 个羟基，是著名的<strong>金属螯合/氢键万能缓冲液</strong>，极易在结晶阶段就抢先钻进 Prolidase 口袋并卡死在双核金属上方。',
+        cootTip: '对照同一批<strong>未浸泡 Apo 晶体</strong>的电子密度图：如果 Apo 里也有一模一样的细长绿网，那一定是母液里的 BTP（在 Coot 用 <code>Get Monomer → B3P</code> 验证），千万别误把 BTP 强行建造成 Gly-Pro！',
+        fix: '① 浸泡前先在<strong>高浓度目标配体（10–20 mM）</strong>中延长竞争置换；② 彻底治本：将结晶/浸泡缓冲液从 0.1 M Bis-Tris propane 替换为低配位能力的 <strong>0.1 M HEPES / MOPS (pH 7.0)</strong> 进行微晶种优化或共结晶。',
+        sigmaHint: '💡 试试把 Fo-Fc 滑块从 3.0 σ 慢慢拉到 4.4 σ：你会看到 BTP 左右两端的柔性羟甲基（高 B-factor）率先断裂消失，只剩中间贴近金属的骨架片段。',
+        buildGeometry: () => {
+          const atoms = [
+            { el: 'N', p: [-1.75, 0.95, 0.15], amp: 2.15, w: 0.62, label: 'NH' },
+            { el: 'C', p: [-0.85, 1.65, 0.25], amp: 1.90, w: 0.64 },
+            { el: 'C', p: [ 0.00, 1.20, 0.00], amp: 1.95, w: 0.64, label: 'BTP中心链' },
+            { el: 'C', p: [ 0.85, 1.65, -0.25], amp: 1.90, w: 0.64 },
+            { el: 'N', p: [ 1.75, 0.95, -0.15], amp: 2.15, w: 0.62, label: 'NH' },
+            { el: 'C', p: [-3.05, 1.25, 0.05], amp: 1.78, w: 0.66 },
+            { el: 'C', p: [-3.85, 2.15, 0.65], amp: 1.55, w: 0.68 },
+            { el: 'O', p: [-4.75, 2.55, 0.20], amp: 1.50, w: 0.70, label: 'OH' },
+            { el: 'C', p: [-3.70, 0.25, -0.55], amp: 1.55, w: 0.68 },
+            { el: 'O', p: [-4.45, -0.35, -0.10], amp: 1.55, w: 0.70 },
+            { el: 'C', p: [ 3.05, 1.25, -0.05], amp: 1.78, w: 0.66 },
+            { el: 'C', p: [ 3.85, 2.15, -0.65], amp: 1.55, w: 0.68 },
+            { el: 'O', p: [ 4.75, 2.55, -0.20], amp: 1.50, w: 0.70, label: 'OH' },
+            { el: 'C', p: [ 3.70, 0.25, 0.55], amp: 1.55, w: 0.68 },
+            { el: 'O', p: [ 4.45, -0.35, 0.10], amp: 1.55, w: 0.70 }
+          ];
+          return {
+            foFcAtoms: atoms,
+            stickAtoms: atoms,
+            stickBonds: [
+              [0,1],[1,2],[2,3],[3,4],
+              [0,5],[5,6],[6,7],[5,8],[8,9],
+              [4,10],[10,11],[11,12],[10,13],[13,14]
+            ],
+            stickStyle: 'ligand',
+            coord: [{ atomIdx: 0, metalIdx: 0 }, { atomIdx: 4, metalIdx: 1 }],
+            extra2FoFcAtoms: [],
+            extraSticks: []
+          };
+        }
+      },
+      {
+        id: 'symmate',
+        shortBadge: '情景③',
+        badgeClass: 'b-fuchsia',
+        tabLabel: '③ 对称分子 / Loop 32-43 堵门',
+        title: '晶格堆积中隔壁对称分子 Loop 或同源二聚体 Loop 32–43 闭合堵门',
+        tableIntruder: '相邻对称分子 Loop / 二聚体另一亚基 Loop 32–43',
+        tableMap: '连续、粗壮的蓝色 2Fo-Fc 蛋白主链管状密度直接横插口袋上方',
+        table5Sigma: '无独立配体绿峰（属于已建模蓝网蛋白）',
+        tableFix: '此 Apo 晶型不可浸泡，必须改用共结晶 (Co-cryst)',
+        fingerprint: '活性口袋正上方没有离散的小分子绿球，而是出现一条<strong>连续、粗壮、带肽键锯齿起伏的蓝色 2Fo-Fc 主链管状密度</strong>（如果忘记显示对称分子或没建好另一亚基的 <strong>Loop 32–43</strong>，则会看到一根莫名跨过口袋的“巨型绿色香肠”）。它像门栓一样把口袋入口彻底封死。',
+        cause: '在 <em>L. lactis</em> prolidase（参考结构 <strong>PDB 6XMR</strong>）中，同源二聚体另一亚基有一段标志性的 <strong>12 残基跨亚基环（Loop 32–43，含 Asp36–His38–Arg40）</strong>会盖在活性口袋上方并呈现 Open/Closed 两种构象；叠加 1.8 Å 针晶紧密堆积时相邻对称分子的 Loop 插入，会物理封死 LP-S / Phe-Pro / Gly-Pro 的扩散通道。',
+        cootTip: '在 Coot 中同时检查两件事：① 打开 <code>Draw → Cell & Symmetry → Master Switch: Yes</code>（Radius 调至 20 Å）看洋红色对称分子是否插进口袋；② 检查二聚体另一条链的 <strong>Loop 32–43</strong> 是否处于闭合盖帽态（用 6XMR 做 MR 后记得将 S38 改回 H38 并删去 F101）。',
+        fix: '<strong>放弃对该 Apo 晶型硬泡！</strong>浸泡法无法打破已锁死的晶格堆积或闭合态 Loop。直接采用<strong>共结晶法（Co-crystallization）</strong>——在溶液中先让 del101 与 5 mM 配体孵育结合，再长 4 °C 针状共晶（这也是你 LP-S 共晶能拿到 1.8 Å 的核心原因）。',
+        sigmaHint: '💡 试试点击画布上方切换「已开启 Symmetry / Loop 32-43（蓝网）」与「未开对称分子（误当绿网）」，体验 Coot 开关 Cell & Symmetry 的瞬间！',
+        hasSubToggle: true,
+        subOptions: [
+          { key: 'modeled', label: '已开启 Symmetry / Loop 32-43 (蓝网)' },
+          { key: 'unmodeled', label: '未开对称分子/未建环 (误当绿网)' }
+        ],
+        buildGeometry: (subMode) => {
+          const loopAtoms = [
+            { el: 'N', p: [-4.6, 3.3, -0.5], amp: 2.2, w: 0.65 },
+            { el: 'C', p: [-3.6, 2.5, -0.2], amp: 2.2, w: 0.65, label: 'Sym / Loop 32-43' },
+            { el: 'C', p: [-2.5, 2.0,  0.1], amp: 2.2, w: 0.65 },
+            { el: 'O', p: [-2.4, 2.6,  1.1], amp: 2.1, w: 0.64 },
+            { el: 'N', p: [-1.4, 1.3, -0.2], amp: 2.2, w: 0.65 },
+            { el: 'C', p: [-0.2, 1.1,  0.1], amp: 2.3, w: 0.65 },
+            { el: 'C', p: [ 0.0, 0.2,  0.8], amp: 2.15, w: 0.65 },
+            { el: 'O', p: [-0.7, -0.1, 0.6], amp: 2.25, w: 0.64, label: '侧链堵门' },
+            { el: 'C', p: [ 1.1, 1.4, -0.1], amp: 2.2, w: 0.65 },
+            { el: 'O', p: [ 1.4, 2.3, -0.9], amp: 2.1, w: 0.64 },
+            { el: 'N', p: [ 2.1, 0.9,  0.4], amp: 2.2, w: 0.65 },
+            { el: 'C', p: [ 3.4, 1.4,  0.2], amp: 2.2, w: 0.65 },
+            { el: 'C', p: [ 4.5, 2.4, -0.2], amp: 2.2, w: 0.65, label: '隔壁分子主链' }
+          ];
+          const loopBonds = [[0,1],[1,2],[2,3],[2,4],[4,5],[5,6],[6,7],[5,8],[8,9],[8,10],[10,11],[11,12]];
+          if (subMode === 'unmodeled') {
+            return {
+              foFcAtoms: loopAtoms,
+              stickAtoms: loopAtoms,
+              stickBonds: loopBonds,
+              stickStyle: 'symmate',
+              coord: [{ atomIdx: 7, metalIdx: 0 }],
+              extra2FoFcAtoms: [],
+              extraSticks: []
+            };
+          }
+          return {
+            foFcAtoms: [{ el: 'O', p: [1.8, -0.1, -0.6], amp: 1.45, w: 0.55 }],
+            stickAtoms: [],
+            stickBonds: [],
+            stickStyle: 'symmate',
+            coord: [],
+            extra2FoFcAtoms: loopAtoms,
+            extraSticks: [{ atoms: loopAtoms, bonds: loopBonds, style: 'symmate' }]
+          };
+        }
+      },
+      {
+        id: 'cleaved',
+        shortBadge: '情景④',
+        badgeClass: 'b-cyan',
+        tabLabel: '④ 切碎剩 Pro / 洗脱剩水',
+        title: '天然二肽 (Phe-Pro/Gly-Pro) 被切碎只剩右半截 Pro，或被防冻液洗脱只剩水球',
+        tableIntruder: "产物游离 Pro (S1') / 孤立水分子 HOH",
+        tableMap: "仅右侧 S1' 见孤立五元环绿团（左侧 S1 空）；或仅剩 2–3 颗独立小水球",
+        table5Sigma: '3.8–4.2σ 即彻底消失',
+        tableFix: '10–20 mM 高浓 + 4 °C 短泡 (5–20 min) + 防冻液必含配体',
+        fingerprint: "<strong>4A（晶内水解）</strong>：左侧 S1 口袋与金属上方几乎全空，仅在<strong>右侧 S1' 口袋</strong>紧挨 Arg293 处残留一块孤立的<strong>小五元环状绿色密度</strong>（水解产物游离 Pro），Phe/Gly 早已扩散逃逸。<br><strong>4B（防冻洗脱）</strong>：整个口袋只剩 2–3 颗直径约 1.5 Å 的孤立小绿球（水分子 HOH）。",
+        cause: '① <strong>残余酶活切碎底物</strong>：即便 Ca²⁺ 与 4 °C 大幅抑活，但浸泡过久、残留痕量 Mn²⁺ 或使用含<strong>甘油（Glycerol 会激活 prolidase）</strong>的防冻液时，天然底物 Phe-Pro / Gly-Pro 仍会被缓慢水解！<br>② <strong>防冻液反向洗脱（Back-soaking out）</strong>：若浸泡浓度仅 2.5 mM（低于 10×Kd）或捞晶时过了<strong>不含配体的防冻液</strong>，弱结合二肽几秒内就被洗空。',
+        cootTip: "检查左右两半口袋：若只有右侧 S1'（靠近 Arg293）有一小块 5 元环密度而左侧 S1 无苯环/主链连续密度，试放 <code>PRO</code>（游离脯氨酸）即可吻合；若都是圆球且与金属距离 2.2–2.8 Å、调到 3.8σ 消失，则是普通水分子。",
+        fix: '① 天然底物改用 <strong>10–20 mM 高浓度 + 4 °C 极短泡（5–20 min）</strong>；② 避开 25% 甘油（改用乙二醇或 PEG 400），严控防冻液中<strong>必须含有等浓度配体（二合一母液）</strong>；③ 追求完整底物复合物优先用抗水解拟肽 <strong>LP-S</strong>。',
+        sigmaHint: '💡 切换画布上方「4A 切碎只剩 Pro」和「4B 洗脱只剩水球」，对比两种“没看到完整二肽”的典型残影！',
+        hasSubToggle: true,
+        subOptions: [
+          { key: 'pro', label: "4A: 被切碎 → S1' 只剩游离 Pro" },
+          { key: 'water', label: '4B: 洗脱 → 只剩水分子球' }
+        ],
+        buildGeometry: (subMode) => {
+          if (subMode === 'water') {
+            const waters = [
+              { el: 'O', p: [ 0.00, 0.35, 0.05], amp: 1.75, w: 0.56, label: 'HOH (桥联水)' },
+              { el: 'O', p: [-1.80, 1.45, 0.35], amp: 1.52, w: 0.56, label: 'HOH' },
+              { el: 'O', p: [ 2.45, 0.85, -0.25], amp: 1.55, w: 0.56, label: 'HOH' }
+            ];
+            return {
+              foFcAtoms: waters,
+              stickAtoms: waters,
+              stickBonds: [],
+              stickStyle: 'water',
+              coord: [{ atomIdx: 0, metalIdx: 0 }, { atomIdx: 0, metalIdx: 1 }],
+              extra2FoFcAtoms: [],
+              extraSticks: []
+            };
+          }
+          const atoms = [
+            { el: 'O', p: [0.00, 0.32, 0.05], amp: 1.70, w: 0.56, label: 'HOH' },
+            { el: 'N', p: [1.75, 0.95, 0.10], amp: 1.95, w: 0.60, label: "游离 Pro (S1')" },
+            { el: 'C', p: [2.75, 0.55, -0.35], amp: 1.92, w: 0.60 },
+            { el: 'C', p: [3.25, 1.55, -1.25], amp: 1.80, w: 0.62 },
+            { el: 'C', p: [2.25, 2.45, -1.25], amp: 1.78, w: 0.62 },
+            { el: 'C', p: [1.45, 2.15, -0.15], amp: 1.82, w: 0.62 },
+            { el: 'C', p: [3.65, 0.25, 0.72], amp: 1.92, w: 0.60 },
+            { el: 'O', p: [4.25, 0.95, 1.35], amp: 2.00, w: 0.60 },
+            { el: 'O', p: [3.82, -0.85, 0.85], amp: 2.00, w: 0.60 }
+          ];
+          return {
+            foFcAtoms: atoms,
+            stickAtoms: atoms,
+            stickBonds: [[1,2],[2,3],[3,4],[4,5],[5,1],[2,6],[6,7],[6,8]],
+            stickStyle: 'ligand',
+            coord: [{ atomIdx: 0, metalIdx: 0 }, { atomIdx: 0, metalIdx: 1 }],
+            extra2FoFcAtoms: [],
+            extraSticks: []
+          };
+        }
+      },
+      {
+        id: 'lps',
+        shortBadge: '情景⑤ 理想对照',
+        badgeClass: 'b-emerald',
+        tabLabel: '⑤ 理想对照：LP-S + 硫峰',
+        title: '理想对照：LP-S (硫代酰胺) 真正结合 — 完整靴子形绿网 + 硫原子 (16e⁻) 超亮球峰',
+        tableIntruder: 'LP-S (H-Leu-ψ[CS-NH]-Pro-OH)',
+        tableMap: "横跨 S1→金属→S1' 的完整“靴子形”绿网 + 金属旁独立超亮 S 球峰",
+        table5Sigma: '★ C=S 硫原子超亮球峰 (>8σ) 依然耀眼！',
+        tableFix: '金标准阳性对照：1.8 Å 完美定型，直接拟合建模',
+        fingerprint: "口袋中呈现极其饱满、连贯的<strong>“完整靴子形”绿色 Fo-Fc 网格</strong>：左上方 S1 是 Leu 的分叉异丁基（靴筒），中央紧贴金属是 <strong>C=S 硫代酰胺键</strong>，右下方 S1' 是 Pro 的五元吡咯烷环与锚定 Arg293 的羧基（靴尖）。最震撼的是：<strong>硫原子（S, 16 个电子，是 C/O 的 2 倍多）</strong>在金属上方形成一颗鹤立鸡群的超亮球形密度峰！",
+        cause: 'LP-S 是不可水解的硫代酰胺拟肽抑制剂（用 C=S 替代可切肽键 C=O），既不会被残余酶活切碎，又具有极高亲和力，能够排挤掉醋酸根与水分子，将 Prolidase 锁定在刚性均一的闭合态（这也是共结晶能达到 1.8 Å 的结构基础）。',
+        cootTip: '<strong>终极验真一招（5.0 σ 照妖镜）</strong>：在 Coot 中滚轮把 Fo-Fc 绿网拉高到 <strong>5.0 σ – 6.0 σ</strong>，所有 C/N/O 轻原子网格都会退散，但 <strong>LP-S 的硫原子峰依然稳稳亮在双核金属上方</strong>！如果还收了反常散射信号，Anomalous map 会在同一位置亮起单峰，100% 铁证。',
+        fix: '拿到此图即可放心在 Coot 中导入 <code>LP-S</code> 的 CIF 字典文件（注意将肽键约束改为 <strong>C=S 硫代酰胺 1.66 Å</strong>），Real Space Refine 后直接提交 Phenix / Refmac 精修！',
+        sigmaHint: '🔥 必玩操作：点击上方「5.0σ 照妖镜」或把绿网拉到 6.0σ —— 亲眼见证靴子形碳骨架褪去、唯独 S (16e⁻) 超亮球形峰在双核金属上方闪耀！',
+        buildGeometry: () => {
+          const atoms = [
+            { el: 'N', p: [-2.45, 0.85,  0.45], amp: 2.30, w: 0.60, label: 'Leu-NH₂' },
+            { el: 'C', p: [-2.05, 1.95, -0.25], amp: 2.25, w: 0.60 },
+            { el: 'C', p: [-3.15, 2.75, -0.75], amp: 2.15, w: 0.62 },
+            { el: 'C', p: [-4.25, 2.15, -1.45], amp: 2.05, w: 0.64, label: 'Leu 异丁基 (S1)' },
+            { el: 'C', p: [-5.15, 3.15, -1.95], amp: 1.95, w: 0.65 },
+            { el: 'C', p: [-4.95, 1.15, -0.65], amp: 1.95, w: 0.65 },
+            { el: 'C', p: [-0.65, 1.75, -0.15], amp: 2.35, w: 0.60 },
+            { el: 'S', p: [ 0.05, 0.55,  0.62], amp: 5.20, w: 0.68, label: '★ S (C=S, 16e⁻超亮峰)' },
+            { el: 'N', p: [ 0.85, 2.15, -0.45], amp: 2.30, w: 0.60 },
+            { el: 'C', p: [ 2.05, 1.25, -0.30], amp: 2.25, w: 0.60 },
+            { el: 'C', p: [ 2.75, 1.85, -1.45], amp: 2.10, w: 0.62, label: "Pro 环 (S1')" },
+            { el: 'C', p: [ 1.85, 2.95, -1.75], amp: 2.10, w: 0.62 },
+            { el: 'C', p: [ 0.75, 3.15, -1.00], amp: 2.12, w: 0.62 },
+            { el: 'C', p: [ 3.05, 0.95,  0.75], amp: 2.25, w: 0.60 },
+            { el: 'O', p: [ 3.85, 1.65,  1.15], amp: 2.35, w: 0.60, label: 'COO⁻' },
+            { el: 'O', p: [ 3.15, -0.15, 1.05], amp: 2.35, w: 0.60 }
+          ];
+          return {
+            foFcAtoms: atoms,
+            stickAtoms: atoms,
+            stickBonds: [
+              [0,1],[1,2],[2,3],[3,4],[3,5],
+              [1,6],[6,7],[6,8],
+              [8,9],[9,10],[10,11],[11,12],[12,8],
+              [9,13],[13,14],[13,15]
+            ],
+            stickStyle: 'ligand',
+            coord: [{ atomIdx: 0, metalIdx: 0 }, { atomIdx: 7, metalIdx: 0 }, { atomIdx: 7, metalIdx: 1 }],
+            extra2FoFcAtoms: [],
+            extraSticks: []
+          };
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. 3D MARCHING-SQUARES CHICKEN-WIRE CONTOUR ENGINE
+    // =========================================================================
+    const BASE_PROTEIN_DENSITY_ATOMS = (() => {
+      const list = [];
+      METALS.forEach(m => list.push({ p: m.pos, amp: m.zAmp, w: m.sigmaW }));
+      PROTEIN_RESIDUES.forEach(r => r.atoms.forEach(a => list.push({ p: a.p, amp: 2.1, w: 0.64 })));
+      return list;
+    })();
+
+    function evaluateDensityGrid(atoms, bounds, dims) {
+      const [nx, ny, nz] = dims;
+      const dx = (bounds.xmax - bounds.xmin) / (nx - 1);
+      const dy = (bounds.ymax - bounds.ymin) / (ny - 1);
+      const dz = (bounds.zmax - bounds.zmin) / (nz - 1);
+      const field = new Float32Array(nx * ny * nz);
+
+      for (let a = 0; a < atoms.length; a++) {
+        const at = atoms[a];
+        const ax = at.p[0], ay = at.p[1], az = at.p[2];
+        const inv2w2 = 1 / (2 * at.w * at.w);
+        const amp = at.amp;
+        const cutoff = at.w * 2.8;
+        const cut2 = cutoff * cutoff;
+
+        const ix0 = Math.max(0, Math.floor((ax - cutoff - bounds.xmin) / dx));
+        const ix1 = Math.min(nx - 1, Math.ceil((ax + cutoff - bounds.xmin) / dx));
+        const iy0 = Math.max(0, Math.floor((ay - cutoff - bounds.ymin) / dy));
+        const iy1 = Math.min(ny - 1, Math.ceil((ay + cutoff - bounds.ymin) / dy));
+        const iz0 = Math.max(0, Math.floor((az - cutoff - bounds.zmin) / dz));
+        const iz1 = Math.min(nz - 1, Math.ceil((az + cutoff - bounds.zmin) / dz));
+
+        for (let ix = ix0; ix <= ix1; ix++) {
+          const rx = bounds.xmin + ix * dx - ax;
+          const rx2 = rx * rx;
+          for (let iy = iy0; iy <= iy1; iy++) {
+            const ry = bounds.ymin + iy * dy - ay;
+            const rxy2 = rx2 + ry * ry;
+            const rowOffset = (ix * ny + iy) * nz;
+            for (let iz = iz0; iz <= iz1; iz++) {
+              const rz = bounds.zmin + iz * dz - az;
+              const d2 = rxy2 + rz * rz;
+              if (d2 < cut2) field[rowOffset + iz] += amp * Math.exp(-d2 * inv2w2);
+            }
+          }
+        }
+      }
+      return { field, bounds, dims, dx, dy, dz };
+    }
+
+    const MS_TABLE = {
+      1: [[3,0]], 2: [[0,1]], 3: [[3,1]], 4: [[1,2]],
+      5: [[3,2],[0,1]], 6: [[0,2]], 7: [[3,2]], 8: [[2,3]],
+      9: [[0,2]], 10: [[0,3],[1,2]], 11: [[1,2]], 12: [[1,3]],
+      13: [[0,1]], 14: [[3,0]]
+    };
+
+    function marchQuad(segs, iso, p00, p10, p11, p01, v00, v10, v11, v01) {
+      let mask = 0;
+      if (v00 >= iso) mask |= 1;
+      if (v10 >= iso) mask |= 2;
+      if (v11 >= iso) mask |= 4;
+      if (v01 >= iso) mask |= 8;
+      if (mask === 0 || mask === 15) return;
+
+      const interp = (pa, pb, va, vb) => {
+        const d = vb - va;
+        const t = Math.abs(d) < 1e-6 ? 0.5 : (iso - va) / d;
+        return [pa[0] + t * (pb[0] - pa[0]), pa[1] + t * (pb[1] - pa[1]), pa[2] + t * (pb[2] - pa[2])];
+      };
+      const edgePt = (e) => {
+        if (e === 0) return interp(p00, p10, v00, v10);
+        if (e === 1) return interp(p10, p11, v10, v11);
+        if (e === 2) return interp(p11, p01, v11, v01);
+        return interp(p01, p00, v01, v00);
+      };
+      const pairs = MS_TABLE[mask];
+      for (let i = 0; i < pairs.length; i++) {
+        segs.push([edgePt(pairs[i][0]), edgePt(pairs[i][1])]);
+      }
+    }
+
+    function extractCootMesh(grid, isoLevel, sliceStep) {
+      const { field, bounds, dims, dx, dy, dz } = grid;
+      const [nx, ny, nz] = dims;
+      const segs = [];
+      const at = (ix, iy, iz) => field[(ix * ny + iy) * nz + iz];
+
+      for (let iz = 0; iz < nz; iz += sliceStep) {
+        const z = bounds.zmin + iz * dz;
+        for (let ix = 0; ix < nx - 1; ix++) {
+          const x0 = bounds.xmin + ix * dx, x1 = x0 + dx;
+          for (let iy = 0; iy < ny - 1; iy++) {
+            const y0 = bounds.ymin + iy * dy, y1 = y0 + dy;
+            marchQuad(segs, isoLevel, [x0,y0,z], [x1,y0,z], [x1,y1,z], [x0,y1,z],
+              at(ix,iy,iz), at(ix+1,iy,iz), at(ix+1,iy+1,iz), at(ix,iy+1,iz));
+          }
+        }
+      }
+      for (let iy = 0; iy < ny; iy += sliceStep) {
+        const y = bounds.ymin + iy * dy;
+        for (let ix = 0; ix < nx - 1; ix++) {
+          const x0 = bounds.xmin + ix * dx, x1 = x0 + dx;
+          for (let iz = 0; iz < nz - 1; iz++) {
+            const z0 = bounds.zmin + iz * dz, z1 = z0 + dz;
+            marchQuad(segs, isoLevel, [x0,y,z0], [x1,y,z0], [x1,y,z1], [x0,y,z1],
+              at(ix,iy,iz), at(ix+1,iy,iz), at(ix+1,iy,iz+1), at(ix,iy,iz+1));
+          }
+        }
+      }
+      for (let ix = 0; ix < nx; ix += sliceStep) {
+        const x = bounds.xmin + ix * dx;
+        for (let iy = 0; iy < ny - 1; iy++) {
+          const y0 = bounds.ymin + iy * dy, y1 = y0 + dy;
+          for (let iz = 0; iz < nz - 1; iz++) {
+            const z0 = bounds.zmin + iz * dz, z1 = z0 + dz;
+            marchQuad(segs, isoLevel, [x,y0,z0], [x,y1,z0], [x,y1,z1], [x,y0,z1],
+              at(ix,iy,iz), at(ix,iy+1,iz), at(ix,iy+1,iz+1), at(ix,iy,iz+1));
+          }
+        }
+      }
+      return segs;
+    }
+
+    // =========================================================================
+    // 3. STATE & CACHE
+    // =========================================================================
+    const state = {
+      viewMode: 'single',
+      scenarioIdx: 0,
+      subModes: { symmate: 'modeled', cleaved: 'pro' },
+      show2FoFc: true,
+      showFoFc: true,
+      sigma2FoFc: 1.4,
+      sigmaFoFc: 3.0,
+      revealModel: true,
+      showLabels: true,
+      autoSpin: false,
+      rotY: 0.22,
+      rotX: -0.22,
+      zoom: 1.0
+    };
+
+    const BOUNDS = { xmin: -6.5, xmax: 6.5, ymin: -4.2, ymax: 4.0, zmin: -3.0, zmax: 2.6 };
+    const fieldCache = new Map();
+    const meshCache = new Map();
+
+    function getScenarioFieldData(sc, subKey, hiRes) {
+      const key = `${sc.id}_${subKey}_${hiRes ? 'hi' : 'lo'}`;
+      if (fieldCache.has(key)) return fieldCache.get(key);
+      const geom = sc.buildGeometry(subKey);
+      const dims = hiRes ? [30, 22, 16] : [22, 16, 12];
+      const all2FoFc = BASE_PROTEIN_DENSITY_ATOMS.concat(geom.extra2FoFcAtoms || []);
+      const grid2FoFc = evaluateDensityGrid(all2FoFc, BOUNDS, dims);
+      const gridFoFc = evaluateDensityGrid(geom.foFcAtoms || [], BOUNDS, dims);
+      const data = { geom, grid2FoFc, gridFoFc };
+      fieldCache.set(key, data);
+      return data;
+    }
+
+    function getScenarioMeshes(sc, subKey, hiRes) {
+      const iso2 = 0.08 + state.sigma2FoFc * 0.64;
+      const isoF = -0.45 + state.sigmaFoFc * 0.54;
+      const mKey = `${sc.id}_${subKey}_${hiRes ? 'hi' : 'lo'}_${state.sigma2FoFc.toFixed(1)}_${state.sigmaFoFc.toFixed(1)}`;
+      if (meshCache.has(mKey)) return meshCache.get(mKey);
+      const fData = getScenarioFieldData(sc, subKey, hiRes);
+      const res = {
+        geom: fData.geom,
+        segs2FoFc: extractCootMesh(fData.grid2FoFc, iso2, 2),
+        segsFoFc: extractCootMesh(fData.gridFoFc, isoF, 2)
+      };
+      if (meshCache.size > 80) meshCache.clear();
+      meshCache.set(mKey, res);
+      return res;
+    }
+
+    // =========================================================================
+    // 4. 3D COOT RENDERER (Safari / WeChat compatible rounded rect helper)
+    // =========================================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function project3D(p, cx, cy, scale) {
+      const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
+      const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
+      const x1 = p[0] * cosY + p[2] * sinY;
+      const z1 = -p[0] * sinY + p[2] * cosY;
+      const y2 = p[1] * cosX - z1 * sinX;
+      const z2 = p[1] * sinX + z1 * cosX;
+      const persp = 18 / (18 - z2 * 0.75);
+      return { x: cx + x1 * scale * persp, y: cy - y2 * scale * persp, z: z2, persp };
+    }
+
+    function atomColor(el, style) {
+      if (el === 'O') return '#ef4444';
+      if (el === 'N') return '#60a5fa';
+      if (el === 'S') return '#fde047';
+      if (style === 'protein') return '#22d3ee';
+      if (style === 'symmate') return '#e879f9';
+      if (style === 'water') return '#f87171';
+      return '#facc15';
+    }
+
+    function drawStickBond(ctx, a, b, elA, elB, style, cx, cy, scale, lineWidth) {
+      const pa = project3D(a, cx, cy, scale);
+      const pb = project3D(b, cx, cy, scale);
+      const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2, (a[2]+b[2])/2];
+      const pm = project3D(mid, cx, cy, scale);
+      const avgZ = (pa.z + pb.z) * 0.5;
+      const alpha = Math.max(0.32, Math.min(1, 0.72 + avgZ * 0.08));
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = lineWidth * ((pa.persp + pb.persp) * 0.5);
+
+      ctx.strokeStyle = atomColor(elA, style);
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pm.x, pm.y); ctx.stroke();
+
+      ctx.strokeStyle = atomColor(elB, style);
+      ctx.beginPath(); ctx.moveTo(pm.x, pm.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderCootScene(canvas, sc, isCompact) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W * 0.5;
+      const cy = H * 0.52;
+      const baseScale = Math.min(W / 12.6, H / 8.8) * state.zoom;
+
+      // Center crosshair
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy);
+      ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10);
+      ctx.stroke();
+
+      if (!isCompact && state.showLabels && W >= 420) {
+        const s1 = project3D([-4.2, 3.25, 0], cx, cy, baseScale);
+        const s1p = project3D([3.7, 3.25, 0], cx, cy, baseScale);
+        ctx.font = '600 12px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.fillText('← S1 疏水口袋 (N端侧链)', s1.x, Math.max(54, s1.y));
+        ctx.fillText("S1' 脯氨酸口袋 (Pro/Arg293) →", s1p.x, Math.max(54, s1p.y));
+      }
+
+      const subKey = sc.hasSubToggle ? state.subModes[sc.id] : 'default';
+      const { geom, segs2FoFc, segsFoFc } = getScenarioMeshes(sc, subKey, !isCompact);
+
+      function drawMeshSegments(segs, rgb, baseAlpha, lw) {
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        const buckets = [[], [], []];
+        for (let i = 0; i < segs.length; i++) {
+          const p0 = project3D(segs[i][0], cx, cy, baseScale);
+          const p1 = project3D(segs[i][1], cx, cy, baseScale);
+          const z = (p0.z + p1.z) * 0.5;
+          const bIdx = z < -0.7 ? 0 : (z < 0.7 ? 1 : 2);
+          buckets[bIdx].push(p0.x, p0.y, p1.x, p1.y);
+        }
+        const alphas = [baseAlpha * 0.42, baseAlpha * 0.74, baseAlpha * 1.0];
+        for (let b = 0; b < 3; b++) {
+          const arr = buckets[b];
+          if (!arr.length) continue;
+          ctx.strokeStyle = `rgba(${rgb}, ${alphas[b].toFixed(2)})`;
+          ctx.beginPath();
+          for (let i = 0; i < arr.length; i += 4) {
+            ctx.moveTo(arr[i], arr[i+1]);
+            ctx.lineTo(arr[i+2], arr[i+3]);
+          }
+          ctx.stroke();
+        }
+      }
+
+      if (state.show2FoFc) drawMeshSegments(segs2FoFc, '56, 152, 255', 0.68, isCompact ? 0.85 : 1.05);
+
+      const stickW = isCompact ? 2.1 : 3.0;
+      PROTEIN_RESIDUES.forEach(res => {
+        res.bonds.forEach(([i, j]) => {
+          drawStickBond(ctx, res.atoms[i].p, res.atoms[j].p, res.atoms[i].el, res.atoms[j].el, 'protein', cx, cy, baseScale, stickW);
+        });
+        res.coord.forEach(c => {
+          const pa = project3D(res.atoms[c.atomIdx].p, cx, cy, baseScale);
+          const pm = project3D(METALS[c.metalIdx].pos, cx, cy, baseScale);
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pm.x, pm.y); ctx.stroke();
+          ctx.restore();
+        });
+      });
+
+      (geom.extraSticks || []).forEach(grp => {
+        grp.bonds.forEach(([i, j]) => {
+          drawStickBond(ctx, grp.atoms[i].p, grp.atoms[j].p, grp.atoms[i].el, grp.atoms[j].el, grp.style, cx, cy, baseScale, stickW * 1.08);
+        });
+      });
+
+      const sortedMetals = METALS.map((m, idx) => ({ m, idx, pr: project3D(m.pos, cx, cy, baseScale) }))
+        .sort((a, b) => a.pr.z - b.pr.z);
+      sortedMetals.forEach(({ m, pr }) => {
+        const rad = m.r * baseScale * pr.persp * 0.68;
+        const grad = ctx.createRadialGradient(pr.x - rad * 0.3, pr.y - rad * 0.3, rad * 0.1, pr.x, pr.y, rad);
+        grad.addColorStop(0, '#f5d0fe');
+        grad.addColorStop(0.45, '#c084fc');
+        grad.addColorStop(1, '#581c87');
+        ctx.save();
+        ctx.shadowColor = 'rgba(192, 132, 252, 0.7)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (state.showLabels) {
+          ctx.font = isCompact ? 'bold 11px ui-monospace, monospace' : 'bold 12px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f3e8ff';
+          ctx.fillText(m.id, pr.x, pr.y + rad + 13);
+        }
+      });
+
+      if (state.revealModel && geom.stickAtoms && geom.stickAtoms.length) {
+        if (geom.stickBonds.length > 0) {
+          geom.stickBonds.forEach(([i, j]) => {
+            const a = geom.stickAtoms[i], b = geom.stickAtoms[j];
+            drawStickBond(ctx, a.p, b.p, a.el, b.el, geom.stickStyle, cx, cy, baseScale, stickW * 1.15);
+          });
+        }
+        geom.stickAtoms.forEach(at => {
+          const pr = project3D(at.p, cx, cy, baseScale);
+          if (geom.stickStyle === 'water' || (sc.id === 'cleaved' && at.label === 'HOH')) {
+            const s = isCompact ? 5 : 7;
+            ctx.strokeStyle = '#ff5c5c';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(pr.x - s, pr.y); ctx.lineTo(pr.x + s, pr.y);
+            ctx.moveTo(pr.x, pr.y - s); ctx.lineTo(pr.x, pr.y + s);
+            ctx.moveTo(pr.x - s*0.65, pr.y - s*0.65); ctx.lineTo(pr.x + s*0.65, pr.y + s*0.65);
+            ctx.moveTo(pr.x + s*0.65, pr.y - s*0.65); ctx.lineTo(pr.x - s*0.65, pr.y + s*0.65);
+            ctx.stroke();
+          }
+          if (at.el === 'S') {
+            const rad = (isCompact ? 6.5 : 9.5) * pr.persp;
+            ctx.save();
+            ctx.shadowColor = '#4ade80';
+            ctx.shadowBlur = 18;
+            const g = ctx.createRadialGradient(pr.x - 2, pr.y - 2, 1, pr.x, pr.y, rad);
+            g.addColorStop(0, '#fef9c3');
+            g.addColorStop(0.55, '#fde047');
+            g.addColorStop(1, '#ca8a04');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(pr.x, pr.y, rad, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        });
+        (geom.coord || []).forEach(c => {
+          const pa = project3D(geom.stickAtoms[c.atomIdx].p, cx, cy, baseScale);
+          const pm = project3D(METALS[c.metalIdx].pos, cx, cy, baseScale);
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pm.x, pm.y); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      if (state.showFoFc) {
+        drawMeshSegments(segsFoFc, '34, 255, 115', 0.90, isCompact ? 0.95 : 1.18);
+        if (sc.id === 'lps') {
+          const sAtom = geom.foFcAtoms.find(a => a.el === 'S');
+          if (sAtom) {
+            const ps = project3D(sAtom.p, cx, cy, baseScale);
+            const pulseR = (isCompact ? 13 : 19) * ps.persp;
+            const sg = ctx.createRadialGradient(ps.x, ps.y, 2, ps.x, ps.y, pulseR);
+            sg.addColorStop(0, 'rgba(134, 239, 172, 0.48)');
+            sg.addColorStop(0.6, 'rgba(34, 255, 115, 0.16)');
+            sg.addColorStop(1, 'rgba(34, 255, 115, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(ps.x, ps.y, pulseR, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      if (state.showLabels) {
+        ctx.textAlign = 'center';
+        if (!isCompact) {
+          ctx.font = W < 420 ? '10.5px ui-monospace, monospace' : '12px ui-monospace, monospace';
+          ctx.fillStyle = 'rgba(103, 232, 249, 0.80)';
+          PROTEIN_RESIDUES.forEach(r => {
+            const pl = project3D(r.labelPos, cx, cy, baseScale);
+            ctx.fillText(r.name, pl.x, pl.y);
+          });
+        }
+        const labelSource = (geom.stickAtoms && geom.stickAtoms.length)
+          ? geom.stickAtoms
+          : (geom.extraSticks && geom.extraSticks[0] ? geom.extraSticks[0].atoms : []);
+        labelSource.forEach(at => {
+          if (!at.label) return;
+          if (isCompact && at.el !== 'S' && !at.label.includes('Pro') && !at.label.includes('Sym') && !at.label.includes('CH₃') && !at.label.includes('BTP') && !at.label.includes('桥联水')) return;
+          const pl = project3D(at.p, cx, cy, baseScale);
+          ctx.font = at.el === 'S'
+            ? (isCompact ? 'bold 11px -apple-system, sans-serif' : 'bold 12px -apple-system, sans-serif')
+            : (isCompact ? '11px -apple-system, sans-serif' : '600 12px -apple-system, sans-serif');
+          const txt = at.label;
+          const tw = ctx.measureText(txt).width;
+          ctx.fillStyle = at.el === 'S' ? 'rgba(20, 83, 45, 0.88)' : 'rgba(15, 23, 42, 0.80)';
+          drawRoundRect(ctx, pl.x - tw/2 - 5, pl.y - 22, tw + 10, 17, 4);
+          ctx.fill();
+          ctx.fillStyle = at.el === 'S' ? '#fef08a' : (geom.stickStyle === 'symmate' ? '#f5d0fe' : '#fde68a');
+          ctx.fillText(txt, pl.x, pl.y - 9);
+        });
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. UI WIRING & MULTI-TOUCH (DRAG + TWO-FINGER PINCH ZOOM)
+    // =========================================================================
+    const mainCanvas = document.getElementById('mainCanvas');
+    const gridCanvases = [];
+
+    function renderAll() {
+      document.getElementById('hud2FoFc').textContent = state.show2FoFc ? `${state.sigma2FoFc.toFixed(2)} σ` : 'OFF';
+      document.getElementById('hudFoFc').textContent = state.showFoFc ? `+${state.sigmaFoFc.toFixed(2)} σ` : 'OFF';
+      document.getElementById('hudZoom').textContent = `Zoom: ${Math.round(state.zoom * 100)}%`;
+      if (state.viewMode === 'single') {
+        renderCootScene(mainCanvas, SCENARIOS[state.scenarioIdx], false);
+      } else {
+        gridCanvases.forEach(({ canvas, sc }) => renderCootScene(canvas, sc, true));
+      }
+    }
+
+    function selectScenario(idx) {
+      state.scenarioIdx = idx;
+      const sc = SCENARIOS[idx];
+
+      const tabsEl = document.getElementById('scenarioTabs');
+      tabsEl.innerHTML = '';
+      SCENARIOS.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (i === idx ? ' active' : '');
+        btn.textContent = s.tabLabel;
+        btn.onclick = () => selectScenario(i);
+        tabsEl.appendChild(btn);
+      });
+
+      const badge = document.getElementById('vpBadge');
+      badge.className = `badge ${sc.badgeClass}`;
+      badge.textContent = sc.shortBadge;
+      document.getElementById('vpTitle').textContent = sc.title;
+
+      const subEl = document.getElementById('vpSubControls');
+      subEl.innerHTML = '';
+      if (sc.hasSubToggle) {
+        sc.subOptions.forEach(opt => {
+          const b = document.createElement('button');
+          b.className = 'sub-btn' + (state.subModes[sc.id] === opt.key ? ' active' : '');
+          b.textContent = opt.label;
+          b.onclick = () => { state.subModes[sc.id] = opt.key; selectScenario(idx); };
+          subEl.appendChild(b);
+        });
+      }
+
+      document.getElementById('diagFingerprint').innerHTML = sc.fingerprint;
+      document.getElementById('diagCause').innerHTML = sc.cause;
+      document.getElementById('diagCootTip').innerHTML = sc.cootTip;
+      document.getElementById('diagFix').innerHTML = sc.fix;
+      document.getElementById('diagSigmaHint').innerHTML = sc.sigmaHint;
+
+      document.querySelectorAll('#summaryTableBody tr').forEach((tr, i) => {
+        tr.classList.toggle('row-active', i === idx);
+      });
+      renderAll();
+    }
+
+    function buildGridView() {
+      const container = document.getElementById('gridCards');
+      container.innerHTML = '';
+      gridCanvases.length = 0;
+
+      SCENARIOS.forEach((sc, idx) => {
+        const card = document.createElement('div');
+        card.className = 'viewport-card';
+
+        const header = document.createElement('div');
+        header.className = 'vp-header';
+        header.style.cursor = 'pointer';
+        header.innerHTML = `
+          <div class="vp-title-wrap">
+            <span class="badge ${sc.badgeClass}">${sc.shortBadge}</span>
+            <span class="vp-title">${sc.tabLabel.replace(/^.\s*/, '')}</span>
+          </div>
+          <span class="text-sky nowrap" style="font-weight:600;">放大 →</span>
+        `;
+        header.onclick = () => { setViewMode('single'); selectScenario(idx); };
+
+        const wrap = document.createElement('div');
+        wrap.className = 'mini-stage';
+        const cvs = document.createElement('canvas');
+        cvs.className = 'coot-canvas';
+        attachCanvasInteractions(cvs);
+        wrap.appendChild(cvs);
+
+        const foot = document.createElement('div');
+        foot.className = 'mini-foot';
+        foot.innerHTML = `<strong style="color:#f1f5f9;">特征：</strong>${sc.tableMap}`;
+
+        card.appendChild(header);
+        card.appendChild(wrap);
+        card.appendChild(foot);
+        container.appendChild(card);
+        gridCanvases.push({ canvas: cvs, sc });
+      });
+    }
+
+    function buildSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+      SCENARIOS.forEach((sc, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="nowrap"><span class="badge ${sc.badgeClass}">${sc.shortBadge}</span></td>
+          <td style="font-weight:600;">${sc.tableIntruder}</td>
+          <td class="text-muted">${sc.tableMap}</td>
+          <td class="font-mono nowrap ${sc.id === 'lps' ? 'text-emerald' : ''}" style="${sc.id === 'lps' ? 'font-weight:700;' : ''}">${sc.table5Sigma}</td>
+          <td>${sc.tableFix}</td>
+        `;
+        tr.onclick = () => {
+          setViewMode('single');
+          selectScenario(idx);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const isSingle = mode === 'single';
+      document.getElementById('singleView').classList.toggle('hidden', !isSingle);
+      document.getElementById('gridView').classList.toggle('hidden', isSingle);
+      document.getElementById('btnModeSingle').className = 'btn ' + (isSingle ? 'btn-primary' : 'btn-ghost');
+      document.getElementById('btnModeGrid').className = 'btn ' + (!isSingle ? 'btn-primary' : 'btn-ghost');
+      requestAnimationFrame(renderAll);
+    }
+
+    // Multi-touch pointer tracking: 1-finger rotate + 2-finger pinch zoom + wheel zoom
+    function attachCanvasInteractions(cvs) {
+      const pointers = new Map();
+      let lastPinchDist = null;
+
+      function pinchDist() {
+        const pts = Array.from(pointers.values());
+        if (pts.length < 2) return null;
+        const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+        return Math.hypot(dx, dy);
+      }
+
+      cvs.addEventListener('pointerdown', (e) => {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) lastPinchDist = pinchDist();
+        try { cvs.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      cvs.addEventListener('pointermove', (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        const prev = pointers.get(e.pointerId);
+        const dx = e.clientX - prev.x;
+        const dy = e.clientY - prev.y;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1) {
+          state.rotY += dx * 0.011;
+          state.rotX = Math.max(-1.25, Math.min(1.25, state.rotX + dy * 0.011));
+          renderAll();
+        } else if (pointers.size === 2) {
+          const d = pinchDist();
+          if (lastPinchDist && d > 10) {
+            state.zoom = Math.max(0.65, Math.min(1.9, state.zoom * (d / lastPinchDist)));
+            renderAll();
+          }
+          lastPinchDist = d;
+        }
+      });
+
+      const removePtr = (e) => {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) lastPinchDist = null;
+      };
+      cvs.addEventListener('pointerup', removePtr);
+      cvs.addEventListener('pointercancel', removePtr);
+
+      cvs.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(0.65, Math.min(1.9, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+        renderAll();
+      }, { passive: false });
+    }
+
+    attachCanvasInteractions(mainCanvas);
+
+    // Controls
+    document.getElementById('btnModeSingle').onclick = () => setViewMode('single');
+    document.getElementById('btnModeGrid').onclick = () => setViewMode('grid');
+    document.getElementById('btnZoomIn').onclick = () => { state.zoom = Math.min(1.9, state.zoom * 1.15); renderAll(); };
+    document.getElementById('btnZoomOut').onclick = () => { state.zoom = Math.max(0.65, state.zoom * 0.87); renderAll(); };
+
+    document.getElementById('chk2FoFc').onchange = (e) => { state.show2FoFc = e.target.checked; renderAll(); };
+    document.getElementById('chkFoFc').onchange = (e) => { state.showFoFc = e.target.checked; renderAll(); };
+    document.getElementById('chkReveal').onchange = (e) => { state.revealModel = e.target.checked; renderAll(); };
+    document.getElementById('chkLabels').onchange = (e) => { state.showLabels = e.target.checked; renderAll(); };
+
+    document.getElementById('sld2FoFc').oninput = (e) => {
+      state.sigma2FoFc = parseFloat(e.target.value);
+      document.getElementById('val2FoFc').textContent = `${state.sigma2FoFc.toFixed(1)} σ`;
+      renderAll();
+    };
+    document.getElementById('sldFoFc').oninput = (e) => {
+      state.sigmaFoFc = parseFloat(e.target.value);
+      document.getElementById('valFoFc').textContent = `${state.sigmaFoFc.toFixed(1)} σ`;
+      renderAll();
+    };
+
+    document.getElementById('preset30').onclick = () => {
+      state.sigmaFoFc = 3.0;
+      document.getElementById('sldFoFc').value = 3.0;
+      document.getElementById('valFoFc').textContent = '3.0 σ';
+      renderAll();
+    };
+    document.getElementById('preset50').onclick = () => {
+      state.sigmaFoFc = 5.0;
+      document.getElementById('sldFoFc').value = 5.0;
+      document.getElementById('valFoFc').textContent = '5.0 σ';
+      renderAll();
+    };
+
+    document.getElementById('btnReset').onclick = () => {
+      state.rotY = 0.22; state.rotX = -0.22; state.zoom = 1.0; renderAll();
+    };
+
+    let spinRaf = null;
+    function spinLoop() {
+      if (!state.autoSpin) { spinRaf = null; return; }
+      state.rotY += 0.008;
+      renderAll();
+      spinRaf = requestAnimationFrame(spinLoop);
+    }
+    document.getElementById('chkSpin').onchange = (e) => {
+      state.autoSpin = e.target.checked;
+      if (state.autoSpin && !spinRaf) spinRaf = requestAnimationFrame(spinLoop);
+    };
+
+    window.addEventListener('resize', () => renderAll());
+
+    buildSummaryTable();
+    buildGridView();
+    selectScenario(0);
+  </script>
+</body>
+</html>
